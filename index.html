@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>서울대 한국어+ 1A — Đọc sách &amp; Tra từ điển Naver trực tiếp</title>
+  <meta name="description" content="Đọc giáo trình Seoul National University Korean Plus 1A (서울대 한국어+ 1A) trực tuyến, nhấn vào bất kỳ chữ tiếng Hàn nào trong PDF để tra từ điển Naver Hàn - Việt tức thì.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">1A</div>
+        <div class="brand-text">
+          <span class="brand-title" id="book-title">서울대 한국어+ Student’s Book 1A</span>
+          <span class="brand-subtitle">Nhấn chữ tiếng Hàn trên PDF để tra Từ điển Naver</span>
+        </div>
+      </div>
+
+      <div
+        role="toolbar"
+        focusgroup="toolbar wrap"
+        aria-label="Thanh công cụ đọc sách và tra từ điển"
+        class="reader-toolbar"
+        id="reader-toolbar"
+      >
+        <div role="group" aria-label="Điều hướng trang" class="toolbar-group">
+          <button
+            type="button"
+            class="tb-btn"
+            id="btn-toc"
+            command="show-modal"
+            commandfor="toc-dialog"
+            title="Mở mục lục bài học"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h10"/>
+            </svg>
+            <span>Mục lục</span>
+          </button>
+
+          <button type="button" class="tb-btn" id="btn-prev" aria-label="Trang trước" title="Trang trước">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+
+          <div class="page-jump">
+            <label for="page-input" class="sr-only">Số trang PDF</label>
+            <input
+              id="page-input"
+              class="page-input"
+              type="number"
+              min="1"
+              max="263"
+              value="1"
+              inputmode="numeric"
+              aria-label="Trang PDF hiện tại"
+            >
+            <span id="page-total">/ 263</span>
+          </div>
+
+          <button type="button" class="tb-btn" id="btn-next" aria-label="Trang sau" title="Trang sau">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+
+        <span role="separator" aria-orientation="vertical" class="toolbar-sep"></span>
+
+        <div role="group" aria-label="Thu phóng trang sách" class="toolbar-group">
+          <button type="button" class="tb-btn" id="btn-zoom-out" aria-label="Thu nhỏ" title="Thu nhỏ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M5 12h14"/>
+            </svg>
+          </button>
+
+          <select id="zoom-select" class="zoom-select" aria-label="Mức thu phóng">
+            <option value="fit" selected>Vừa khung</option>
+            <option value="0.85">85%</option>
+            <option value="1">100%</option>
+            <option value="1.2">120%</option>
+            <option value="1.45">145%</option>
+            <option value="1.75">175%</option>
+          </select>
+
+          <button type="button" class="tb-btn" id="btn-zoom-in" aria-label="Phóng to" title="Phóng to">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </button>
+        </div>
+
+        <span role="separator" aria-orientation="vertical" class="toolbar-sep"></span>
+
+        <div role="group" aria-label="Công cụ tra từ tiếng Hàn" class="toolbar-group">
+          <button
+            type="button"
+            class="tb-btn"
+            id="btn-toggle-boxes"
+            aria-pressed="true"
+            title="Hiện hoặc ẩn khung đánh dấu các từ tiếng Hàn có thể nhấn"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <path d="M7 15l3-6 3 6M8 13h4M16 9v6"/>
+            </svg>
+            <span>Khung chữ Hàn</span>
+          </button>
+
+          <button
+            type="button"
+            class="tb-btn"
+            id="btn-region-ocr"
+            aria-pressed="false"
+            title="Kéo chuột khoanh vùng bất kỳ trên trang PDF để nhận diện chữ Hàn (OCR) và tra Naver"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span>Quét vùng chọn</span>
+          </button>
+
+          <button
+            type="button"
+            class="tb-btn"
+            id="btn-google-ai"
+            command="show-modal"
+            commandfor="gemini-dialog"
+            title="Tùy chọn kết nối Google Gemini Vision (công nghệ OCR của Google như Google Lens)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
+            </svg>
+            <span>Google AI OCR</span>
+          </button>
+
+          <button
+            type="button"
+            class="tb-btn"
+            id="btn-toggle-dict"
+            aria-pressed="true"
+            title="Đóng hoặc mở bảng Từ điển Naver"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            <span>Từ điển Naver</span>
+          </button>
+
+          <button
+            type="button"
+            class="tb-btn"
+            id="btn-open-pdf"
+            title="Mở thêm file PDF tiếng Hàn khác trên máy của bạn"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/>
+            </svg>
+            <span>Mở PDF khác</span>
+          </button>
+
+          <button
+            type="button"
+            class="tb-btn"
+            id="btn-theme"
+            aria-pressed="false"
+            aria-label="Giao diện tối"
+            title="Chuyển chế độ sáng / tối"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <input id="pdf-file-input" type="file" accept="application/pdf" hidden>
+    </header>
+
+    <p id="sr-status" class="sr-only" role="status"></p>
+
+    <main id="workspace" class="workspace dict-open">
+      <section class="pdf-pane" aria-label="Trình đọc sách PDF">
+        <div class="helper-banner">
+          <span>
+            💡 <strong>Cách dùng:</strong> Nhấn trực tiếp vào bất kỳ <strong>chữ tiếng Hàn</strong> nào trên trang sách để hiện từ điển Naver ngay bên phải.
+          </span>
+          <span id="helper-status" class="helper-status">Đang tải sách PDF…</span>
+        </div>
+
+        <div id="pdf-scroller" class="pdf-scroller show-word-boxes"></div>
+      </section>
+
+      <div
+        id="pane-resizer"
+        class="pane-resizer"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Kéo để thay đổi kích thước bảng từ điển"
+      ></div>
+
+      <aside id="dict-pane" class="dict-pane" aria-label="Từ điển Naver tiếng Hàn">
+        <div class="dict-header">
+          <div class="dict-title-row">
+            <span class="naver-logo-pill">N DICT</span>
+            <h2 class="dict-heading">Từ điển Naver Tiếng Hàn</h2>
+            <div class="dict-actions-right">
+              <button
+                type="button"
+                class="icon-btn"
+                id="btn-speak"
+                title="Nghe phát âm tiếng Hàn"
+                aria-label="Nghe phát âm tiếng Hàn"
+              >
+                🔊 Nghe
+              </button>
+              <button
+                type="button"
+                class="icon-btn"
+                id="btn-copy-word"
+                title="Sao chép từ đang tra"
+                aria-label="Sao chép từ đang tra"
+              >
+                📋
+              </button>
+              <a
+                id="naver-external-link"
+                class="icon-btn"
+                href="https://korean.dict.naver.com/kovidict/#/main"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Mở trang Từ điển Naver trong tab mới"
+              >
+                ↗ Tab mới
+              </a>
+              <button
+                type="button"
+                class="icon-btn"
+                id="btn-close-dict"
+                title="Đóng bảng từ điển"
+                aria-label="Đóng bảng từ điển"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <form id="dict-search-form" class="dict-search-form">
+            <label for="dict-input" class="sr-only">Nhập từ tiếng Hàn cần tra trên Naver</label>
+            <input
+              id="dict-input"
+              class="dict-input"
+              type="search"
+              placeholder="Nhấn chữ trên sách hoặc nhập từ Hàn…"
+              autocomplete="off"
+              lang="ko"
+            >
+            <button type="submit" class="dict-submit-btn">Tra Naver</button>
+          </form>
+
+          <div id="stem-chips" class="stem-chips-wrap" hidden></div>
+        </div>
+
+        <div class="dict-tabs" role="tablist" aria-label="Chế độ từ điển Naver">
+          <button type="button" role="tab" class="dict-tab" data-dict-mode="kovi" aria-selected="true">
+            🇻🇳 Hàn – Việt
+          </button>
+          <button type="button" role="tab" class="dict-tab" data-dict-mode="koko" aria-selected="false">
+            🇰🇷 Hàn – Hàn
+          </button>
+          <button type="button" role="tab" class="dict-tab" data-dict-mode="koen" aria-selected="false">
+            🇬🇧 Hàn – Anh
+          </button>
+          <button type="button" role="tab" class="dict-tab" data-dict-mode="kovi_example" aria-selected="false">
+            📝 Ví dụ câu
+          </button>
+        </div>
+
+        <div class="dict-body">
+          <iframe
+            id="naver-iframe"
+            class="naver-iframe"
+            title="Kết quả Từ điển Naver"
+            src="about:blank"
+          ></iframe>
+
+          <div id="dict-empty-state" class="dict-empty-state">
+            <div class="empty-icon" aria-hidden="true">가</div>
+            <strong>Chạm vào bất kỳ từ tiếng Hàn nào trên sách!</strong>
+            <p style="margin:0;font-size:0.82rem;max-inline-size:28ch;">
+              Nghĩa tiếng Việt, phát âm, ngữ pháp và câu ví dụ từ <strong>Naver Hàn – Việt</strong> sẽ hiện ngay tại đây.
+            </p>
+            <div class="sample-words" aria-label="Từ mẫu thử nhanh">
+              <button type="button" class="chip-btn" data-sample-word="안녕하세요">안녕하세요</button>
+              <button type="button" class="chip-btn" data-sample-word="한국어">한국어</button>
+              <button type="button" class="chip-btn" data-sample-word="학생">학생</button>
+              <button type="button" class="chip-btn" data-sample-word="베트남">베트남</button>
+              <button type="button" class="chip-btn" data-sample-word="선생님">선생님</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="dict-history" class="dict-history" aria-label="Lịch sử từ vừa tra" hidden></div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="word-hover-pill" class="word-hover-pill" hidden></div>
+
+  <dialog id="toc-dialog" class="toc-dialog" closedby="any" aria-labelledby="toc-title">
+    <div class="toc-dialog-header">
+      <h1 id="toc-title">Mục lục — 서울대 한국어+ 1A</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-btn" autofocus aria-label="Đóng mục lục">✕ Đóng</button>
+      </form>
+    </div>
+    <ul id="toc-list" class="toc-list"></ul>
+  </dialog>
+
+  <dialog id="gemini-dialog" class="toc-dialog" closedby="any" aria-labelledby="gemini-title">
+    <div class="toc-dialog-header">
+      <h1 id="gemini-title">✨ Nhận diện chữ kiểu Google Lens (Gemini Vision)</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-btn" aria-label="Đóng cài đặt">✕ Đóng</button>
+      </form>
+    </div>
+    <form id="gemini-form" style="padding:1.1rem;display:flex;flex-direction:column;gap:0.75rem;">
+      <p style="margin:0;font-size:0.84rem;color:var(--text-secondary);line-height:1.5;">
+        Mặc định web đã có sẵn <strong>13.701 từ nhận diện trước</strong> + <strong>OCR trực tiếp khi nhấn vào bất kỳ chữ nào</strong> (kể cả chữ chưa có khung).
+        Nếu muốn dùng chính AI thị giác của Google (chuẩn như <strong>Google Lens</strong> cho cả chữ nghệ thuật/màu/cong) rồi tự chuyển thẳng qua <strong>Từ điển Naver</strong>, bạn có thể nhập khóa <strong>Gemini API miễn phí</strong> (chỉ lưu trên trình duyệt máy bạn, không đẩy lên GitHub):
+      </p>
+      <label for="gemini-key-input" style="font-size:0.8rem;font-weight:700;">Gemini API Key (từ Google AI Studio - aistudio.google.com):</label>
+      <input
+        id="gemini-key-input"
+        class="dict-input"
+        type="password"
+        placeholder="AIzaSy..."
+        autocomplete="off"
+      >
+      <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
+        <button type="button" id="btn-clear-gemini" class="icon-btn">Xóa khóa</button>
+        <button type="submit" class="dict-submit-btn">Lưu &amp; Kích hoạt</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="./ocr-data.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
