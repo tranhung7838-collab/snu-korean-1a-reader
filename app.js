@@ -1,4 +1,5 @@
 import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
+import { createAnnotationController } from './annotations.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc =
   'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
@@ -96,6 +97,8 @@ let lastIframeBaseOriginMode = '';
 let activeWordButton = null;
 let regionOcrEnabled = false;
 let liveOcrWorkerPromise = null;
+let annotCtrl = null;
+let currentBookKey = 'default_snu_1a';
 
 // Per-page state map: pageNum -> { card, rendered, rendering, renderTask, ocrWords }
 const pageStates = new Map();
@@ -569,6 +572,7 @@ function buildPageCards() {
       wordsPopulated: false,
     };
     pageStates.set(p, state);
+    annotCtrl?.attachLayersToPageCard(state);
   }
 
   setupObservers();
@@ -783,6 +787,7 @@ function resizeAllPageCards() {
   }
 
   scrollToPage(anchorPage, false);
+  annotCtrl?.rescaleAllNoteFonts();
   for (let p = Math.max(1, anchorPage - 1); p <= Math.min(totalPages, anchorPage + 2); p++) {
     renderPdfPage(p);
   }
@@ -1000,6 +1005,9 @@ function attachRegionOcrHandlers(layerEl, pageNum) {
 }
 
 function setRegionOcrMode(enabled) {
+  if (enabled && annotCtrl && annotCtrl.getToolMode() !== 'lookup') {
+    annotCtrl.setToolMode('lookup');
+  }
   regionOcrEnabled = enabled;
   btnRegionOcr.setAttribute('aria-pressed', enabled ? 'true' : 'false');
   for (const st of pageStates.values()) {
@@ -1007,7 +1015,7 @@ function setRegionOcrMode(enabled) {
   }
   if (enabled) {
     helperStatus.textContent = 'Kéo chuột khoanh vùng chữ tiếng Hàn bất kỳ trên trang để tra Naver';
-  } else if (pdfDoc) {
+  } else if (pdfDoc && (!annotCtrl || annotCtrl.getToolMode() === 'lookup')) {
     updateReadyStatus();
   }
 }
@@ -1052,6 +1060,7 @@ async function loadPdfDocument(source, titleText, isDefault = true) {
     pdfDoc = await loadingTask.promise;
     docReady = true;
     totalPages = pdfDoc.numPages;
+    currentBookKey = isDefault ? 'default_snu_1a' : `custom_${titleText}_${totalPages}`;
     pageInput.max = String(totalPages);
     pageTotalEl.textContent = `/ ${totalPages}`;
 
@@ -1062,6 +1071,7 @@ async function loadPdfDocument(source, titleText, isDefault = true) {
     firstPage.cleanup();
 
     buildPageCards();
+    annotCtrl?.loadForCurrentBook();
     setCurrentPageIndicator(1);
     updateReadyStatus();
 
@@ -1081,6 +1091,8 @@ function initEvents() {
   // Delegated click & hover on Korean words inside PDF scroller
   pdfScroller.addEventListener('click', (e) => {
     if (regionOcrEnabled) return;
+    if (annotCtrl && annotCtrl.getToolMode() !== 'lookup') return;
+    if (e.target.closest('.pdf-text-note')) return;
     const wordBtn = e.target.closest('.kr-word');
     if (wordBtn) {
       const word = wordBtn.dataset.word;
@@ -1381,6 +1393,28 @@ function initEvents() {
 /* ==========================================================================
    8. Bootstrap
    ========================================================================== */
+annotCtrl = createAnnotationController({
+  pdfScroller,
+  getPageStates: () => pageStates,
+  getTotalPages: () => totalPages,
+  getCurrentPage: () => currentPage,
+  getPdfDoc: () => pdfDoc,
+  getBookKey: () => currentBookKey,
+  getBookTitle: () => bookTitleEl.textContent || 'SNU-Korean-1A',
+  renderPdfPage,
+  onToolModeChange: (nextMode) => {
+    if (nextMode !== 'lookup' && regionOcrEnabled) {
+      setRegionOcrMode(false);
+    } else if (nextMode === 'lookup' && pdfDoc && !regionOcrEnabled) {
+      updateReadyStatus();
+    }
+  },
+  announce,
+  setHelperStatus: (msg) => {
+    helperStatus.textContent = msg;
+  },
+});
+
 initPlatformFallbacks();
 initEvents();
 renderHistoryBar();

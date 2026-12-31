@@ -256,6 +256,97 @@ img {
   flex-shrink: 0;
 }
 
+.tb-btn-sm {
+  min-block-size: 1.85rem;
+  min-inline-size: 1.85rem;
+  padding-inline: 0.48rem;
+  padding-block: 0.2rem;
+  font-size: 0.76rem;
+}
+
+.tb-btn-accent {
+  border-color: var(--naver-green-dark);
+  background: var(--naver-green-soft);
+}
+
+.annot-badge {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.2rem;
+  block-size: 1.2rem;
+  padding-inline: 0.28rem;
+  border-radius: 999px;
+  background: var(--naver-green);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.annot-badge[hidden] {
+  display: none;
+}
+
+/* Annotation Sub-Toolbar */
+.annot-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.85rem;
+  padding-block: 0.42rem;
+  padding-inline: 0.9rem;
+  background: var(--bg-surface);
+  border-block-end: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  z-index: 12;
+}
+
+.annot-subbar[hidden] {
+  display: none;
+}
+
+.annot-subbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.annot-subbar-group[hidden] {
+  display: none;
+}
+
+.annot-subbar-actions {
+  margin-inline-start: auto;
+}
+
+.annot-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.swatch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.color-swatch {
+  inline-size: 1.45rem;
+  block-size: 1.45rem;
+  border-radius: 50%;
+  border: 2px solid var(--border-subtle);
+  background: var(--swatch-color, #facc15);
+  cursor: pointer;
+  padding: 0;
+}
+
+.color-swatch[aria-pressed="true"] {
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--naver-green);
+  transform: scale(1.08);
+}
+
 .page-jump {
   display: inline-flex;
   align-items: center;
@@ -406,6 +497,187 @@ img {
   position: absolute;
   inset: 0;
   z-index: 3;
+}
+
+/* Disable dictionary word hotspots when highlighting or placing text notes */
+.pdf-scroller[data-annot-tool="highlight"] .korean-word-layer,
+.pdf-scroller[data-annot-tool="text"] .korean-word-layer {
+  pointer-events: none;
+}
+
+/* SVG Highlight Layer (Multiply blend keeps black Hangul razor-sharp underneath!) */
+.annot-highlight-layer {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: 2;
+  mix-blend-mode: multiply;
+  opacity: 0.44;
+  pointer-events: none;
+}
+
+.pdf-scroller[data-annot-tool="highlight"][data-hl-kind="eraser"] .annot-highlight-layer {
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.pdf-scroller[data-annot-tool="highlight"][data-hl-kind="eraser"] .hl-shape {
+  cursor: pointer;
+}
+
+.pdf-scroller[data-annot-tool="highlight"][data-hl-kind="eraser"] .hl-shape:hover {
+  opacity: 0.35;
+  stroke: #dc2626;
+  stroke-dasharray: 6 4;
+}
+
+/* Drawing / Click-to-place Text Surface */
+.annot-draw-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: none;
+  touch-action: none;
+}
+
+.pdf-scroller[data-annot-tool="highlight"]:not([data-hl-kind="eraser"]) .annot-draw-surface {
+  display: block;
+  cursor: crosshair;
+}
+
+.pdf-scroller[data-annot-tool="text"] .annot-draw-surface {
+  display: block;
+  cursor: text;
+}
+
+/* Editable Text Notes Layer */
+.annot-notes-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+
+.pdf-text-note {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: 5px;
+  border: 1.5px solid transparent;
+  padding: 2px;
+  min-inline-size: 4.5rem;
+}
+
+.pdf-text-note.bg-sticky {
+  background: rgba(254, 249, 195, 0.92);
+  border-color: rgba(234, 179, 8, 0.75);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+
+.pdf-text-note.bg-white {
+  background: rgba(255, 255, 255, 0.93);
+  border-color: rgba(148, 163, 184, 0.8);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+}
+
+.pdf-text-note.bg-transparent {
+  background: transparent;
+}
+
+.pdf-text-note:hover,
+.pdf-text-note.is-selected {
+  border-color: var(--naver-green-dark);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+  z-index: 14;
+}
+
+.note-minibar {
+  position: absolute;
+  inset-block-end: calc(100% + 3px);
+  inset-inline-start: 0;
+  display: none;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #f8fafc;
+  box-shadow: var(--shadow-md);
+  white-space: nowrap;
+  z-index: 16;
+}
+
+.pdf-text-note:hover .note-minibar,
+.pdf-text-note.is-selected .note-minibar {
+  display: inline-flex;
+}
+
+.note-grip {
+  border: 0;
+  background: transparent;
+  color: #cbd5e1;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: grab;
+  padding: 2px 5px;
+  touch-action: none;
+}
+
+.note-grip:active {
+  cursor: grabbing;
+}
+
+.note-mini-btn {
+  border: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.note-mini-btn:hover {
+  background: var(--naver-green);
+}
+
+.note-del-btn:hover {
+  background: #dc2626;
+}
+
+.note-mini-size {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #4ade80;
+  padding-inline: 3px;
+}
+
+.note-textarea {
+  display: block;
+  inline-size: 100%;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  font-family: "Be Vietnam Pro", "Noto Sans KR", system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1.35;
+  padding: 3px 5px;
+  margin: 0;
+}
+
+.note-resize-handle {
+  position: absolute;
+  inset-inline-end: -4px;
+  inset-block-start: 4px;
+  inset-block-end: 4px;
+  inline-size: 8px;
+  cursor: ew-resize;
+  touch-action: none;
 }
 
 .kr-word {
@@ -923,6 +1195,137 @@ dialog::backdrop {
   .workspace.dict-open .dict-pane {
     border-inline-start: 0;
     border-block-start: 2px solid var(--naver-green);
+  }
+}
+
+/* Export & Print Modal + Print Media Sheet */
+.export-dialog-body {
+  padding: 1rem 1.15rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  overflow-y: auto;
+}
+
+.export-summary {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--naver-green-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.export-fieldset {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.85rem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.export-fieldset legend {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding-inline: 0.35rem;
+}
+
+.export-radio-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.export-radio-row input {
+  margin-block-start: 0.22rem;
+}
+
+.export-radio-row span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.export-radio-row small {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.export-progress {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--snu-navy);
+}
+
+.export-progress[hidden] {
+  display: none;
+}
+
+.export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.export-print-btn,
+.export-dl-btn {
+  min-block-size: 2.4rem;
+  padding-inline: 0.9rem;
+}
+
+.print-stage {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 6mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    block-size: auto !important;
+    overflow: visible !important;
+  }
+
+  .app-shell,
+  .word-hover-pill,
+  dialog {
+    display: none !important;
+  }
+
+  .print-stage {
+    display: block !important;
+  }
+
+  .print-page-sheet {
+    page-break-after: always;
+    break-after: page;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    inline-size: 100%;
+  }
+
+  .print-page-sheet:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .print-page-img {
+    max-inline-size: 100%;
+    max-block-size: 282mm;
+    inline-size: auto;
+    block-size: auto;
+    object-fit: contain;
   }
 }
 

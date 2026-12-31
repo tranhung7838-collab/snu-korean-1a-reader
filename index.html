@@ -98,6 +98,66 @@
 
         <span role="separator" aria-orientation="vertical" class="toolbar-sep"></span>
 
+        <div role="group" aria-label="Bút học tập và ghi chú PDF" class="toolbar-group">
+          <button
+            type="button"
+            class="tb-btn"
+            id="btn-mode-lookup"
+            aria-pressed="true"
+            title="Chế độ đọc &amp; nhấn chữ tiếng Hàn để tra Từ điển Naver"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <span>Tra từ</span>
+          </button>
+
+          <button
+            type="button"
+            class="tb-btn"
+            id="btn-mode-highlight"
+            aria-pressed="false"
+            title="Bút dạ quang Highlight tô màu lên trang sách"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M9 11l-6 6v3h9l3-3"/>
+              <path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>
+            </svg>
+            <span>Highlight</span>
+          </button>
+
+          <button
+            type="button"
+            class="tb-btn"
+            id="btn-mode-text"
+            aria-pressed="false"
+            title="Nhập văn bản ghi chú trực tiếp lên trang PDF (chỉnh được cỡ chữ &amp; màu chữ)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 7V4h16v3M9 20h6M12 4v16"/>
+            </svg>
+            <span>Viết chữ</span>
+          </button>
+
+          <button
+            type="button"
+            class="tb-btn tb-btn-accent"
+            id="btn-open-export"
+            title="Tải file PDF đã ghi chú về máy hoặc In ra giấy để ôn tập"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Tải / In PDF</span>
+            <span id="annot-count-badge" class="annot-badge" hidden></span>
+          </button>
+        </div>
+
+        <span role="separator" aria-orientation="vertical" class="toolbar-sep"></span>
+
         <div role="group" aria-label="Công cụ tra từ tiếng Hàn" class="toolbar-group">
           <button
             type="button"
@@ -195,6 +255,61 @@
             💡 <strong>Cách dùng:</strong> Nhấn trực tiếp vào bất kỳ <strong>chữ tiếng Hàn</strong> nào trên trang sách để hiện từ điển Naver ngay bên phải.
           </span>
           <span id="helper-status" class="helper-status">Đang tải sách PDF…</span>
+        </div>
+
+        <div id="annot-subbar" class="annot-subbar" role="toolbar" aria-label="Tùy chỉnh bút highlight và cỡ chữ ghi chú" hidden>
+          <div id="annot-hl-controls" class="annot-subbar-group" hidden>
+            <span class="annot-label">🖍️ Kiểu tô:</span>
+            <button type="button" class="tb-btn tb-btn-sm" id="btn-hl-rect" aria-pressed="true" title="Kéo khung dòng ngay ngắn">
+              Kéo dòng
+            </button>
+            <button type="button" class="tb-btn tb-btn-sm" id="btn-hl-free" aria-pressed="false" title="Vẽ bút dạ quang tự do">
+              Vẽ tự do
+            </button>
+            <select id="hl-thickness-select" class="zoom-select" aria-label="Độ dày nét bút dạ quang" title="Độ dày nét vẽ tự do">
+              <option value="12">Nét mảnh</option>
+              <option value="18" selected>Nét vừa</option>
+              <option value="28">Nét đậm</option>
+            </select>
+            <span class="annot-label">Màu:</span>
+            <div id="hl-color-swatches" class="swatch-row" role="group" aria-label="Màu bút highlight"></div>
+            <button type="button" class="tb-btn tb-btn-sm" id="btn-hl-eraser" aria-pressed="false" title="Nhấn vào vết highlight để xóa">
+              🧹 Tẩy
+            </button>
+          </div>
+
+          <div id="annot-text-controls" class="annot-subbar-group" hidden>
+            <span class="annot-label">🔤 Cỡ chữ:</span>
+            <button type="button" class="tb-btn tb-btn-sm" id="btn-font-dec" aria-label="Giảm cỡ chữ" title="Giảm cỡ chữ">A−</button>
+            <input
+              id="annot-font-size"
+              class="page-input"
+              type="number"
+              min="8"
+              max="64"
+              value="16"
+              aria-label="Cỡ chữ ghi chú"
+            >
+            <button type="button" class="tb-btn tb-btn-sm" id="btn-font-inc" aria-label="Tăng cỡ chữ" title="Tăng cỡ chữ">A+</button>
+
+            <span class="annot-label">Màu chữ:</span>
+            <div id="text-color-swatches" class="swatch-row" role="group" aria-label="Màu chữ ghi chú"></div>
+
+            <select id="annot-note-bg" class="zoom-select" aria-label="Màu nền hộp ghi chú" title="Kiểu nền ghi chú">
+              <option value="sticky" selected>Giấy vàng</option>
+              <option value="transparent">Trong suốt</option>
+              <option value="white">Nền trắng</option>
+            </select>
+          </div>
+
+          <div class="annot-subbar-group annot-subbar-actions">
+            <button type="button" class="tb-btn tb-btn-sm" id="btn-annot-undo" title="Hoàn tác thao tác vẽ / ghi chú vừa thêm">
+              ↩ Hoàn tác
+            </button>
+            <button type="button" class="tb-btn tb-btn-sm" id="btn-annot-clear-page" title="Xóa toàn bộ highlight và ghi chú trên trang hiện tại">
+              🗑 Xóa trang này
+            </button>
+          </div>
         </div>
 
         <div id="pdf-scroller" class="pdf-scroller show-word-boxes"></div>
@@ -352,6 +467,66 @@
       </div>
     </form>
   </dialog>
+
+  <dialog id="export-dialog" class="toc-dialog" closedby="any" aria-labelledby="export-title">
+    <div class="toc-dialog-header">
+      <h1 id="export-title">📥 Tải PDF có ghi chú &amp; 🖨️ In ôn bài</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-btn" aria-label="Đóng hộp thoại tải và in">✕ Đóng</button>
+      </form>
+    </div>
+    <div class="export-dialog-body">
+      <p id="export-annot-summary" class="export-summary"></p>
+
+      <fieldset class="export-fieldset">
+        <legend>Chọn phạm vi trang cần tải về hoặc in ra:</legend>
+
+        <label class="export-radio-row">
+          <input type="radio" name="export-scope" value="annotated" checked>
+          <span>
+            <strong>Chỉ các trang đã highlight / ghi chú</strong>
+            <small>Gọn nhẹ nhất để in ra giấy A4 hoặc ôn lại bài vừa học</small>
+          </span>
+        </label>
+
+        <label class="export-radio-row">
+          <input type="radio" name="export-scope" value="range">
+          <span>
+            <strong>Khoảng trang bài học tùy chọn</strong>
+            <small>Ví dụ nhập <code>82-95</code> (Bài 1) hoặc <code>84, 85, 90</code></small>
+          </span>
+        </label>
+        <input
+          id="export-range-input"
+          class="dict-input"
+          type="text"
+          placeholder="Ví dụ: 82-95 hoặc 84, 85"
+          aria-label="Nhập khoảng trang cần tải hoặc in"
+        >
+
+        <label class="export-radio-row">
+          <input type="radio" name="export-scope" value="all">
+          <span>
+            <strong>Toàn bộ cuốn sách (263 trang)</strong>
+            <small>Tải nguyên cuốn sách PDF đầy đủ đã ghép sẵn mọi highlight và ghi chú của bạn</small>
+          </span>
+        </label>
+      </fieldset>
+
+      <p id="export-progress-msg" class="export-progress" hidden></p>
+
+      <div class="export-actions">
+        <button type="button" id="btn-print-annotated-pdf" class="tb-btn export-print-btn">
+          🖨️ In ra giấy / Lưu PDF in
+        </button>
+        <button type="button" id="btn-download-annotated-pdf" class="dict-submit-btn export-dl-btn">
+          📥 Tải file PDF đã ghi chú (.pdf)
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="print-stage" class="print-stage" aria-hidden="true"></div>
 
   <script src="./ocr-data.js"></script>
   <script type="module" src="./app.js"></script>
